@@ -6,6 +6,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip ServiceRapideDiag.zip
+      - name: Changer icone
+        run: |
+          cd ServiceRapideDiag/app/src/main
+          rm -f res/mipmap-*/ic_launcher*
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p res/mipmap-$d
+            cp $GITHUB_WORKSPACE/logo-steve-512.png res/mipmap-$d/ic_launcher.png
+            cp $GITHUB_WORKSPACE/logo-steve-512.png res/mipmap-$d/ic_launcher_round.png
+          done
+          grep -q 'android:icon' AndroidManifest.xml || sed -i 's|<application|<application android:icon="@mipmap/ic_launcher"|' AndroidManifest.xml
+          sed -i 's|android:icon="[^"]*"|android:icon="@mipmap/ic_launcher"|; s|android:roundIcon="[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' AndroidManifest.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,4 +29,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ServiceRapideDiag-apk
-          path: ServiceRapideDiag/app/build/outputs/apk/debug/app-debug.apk
+          path: ServiceRapideDiag/app/build/outputs/apk/debug/*.apk
